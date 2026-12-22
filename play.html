@@ -563,7 +563,10 @@ function story(){
   let si=0,answered=0;setDots(0,STORY.length);
   const my=sess;
   board.innerHTML='<p class="caption" style="min-height:0">Getting the story ready…</p>';
-  loadYT().then(()=>{if(my===sess)scene()}).catch(()=>{if(my===sess)fallback()});
+  const hasMp4=id=>fetch('video/'+id+'.mp4',{method:'HEAD'}).then(r=>r.ok&&/video/.test(r.headers.get('content-type')||'')).catch(()=>false);
+  hasMp4(STORY[0].vid).then(ok=>{if(my!==sess)return;
+    if(ok){mode='mp4';scene()}else loadYT().then(()=>{if(my===sess){mode='yt';scene()}}).catch(()=>{if(my===sess)fallback()})});
+  let mode='yt';
   function layout(s){
     board.innerHTML='';
     const wrap=el('div','story');
@@ -576,6 +579,16 @@ function story(){
     const s=STORY[si],wrap=layout(s),txt=wrap.querySelector('.txt'),tap=wrap.querySelector('.tapplay');
     let asked=false,phase='intro';
     txt.innerHTML=`<p>${s.intro}</p><p class="watch"><span class="wait" aria-hidden="true"><i></i><i></i><i></i></span> Watch carefully…</p>`;
+    if(mode==='mp4'){
+      const v=document.createElement('video');v.src='video/'+s.vid+'.mp4';v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');
+      v.style.cssText='width:100%;height:100%;object-fit:cover;display:block';wrap.querySelector('#ytp').replaceWith(v);
+      player={playVideo:()=>v.play().then(()=>{tap.hidden=true}).catch(()=>{tap.hidden=false}),pauseVideo:()=>v.pause(),getCurrentTime:()=>v.currentTime,
+        getPlayerState:()=>v.paused?2:1,destroy:()=>{v.pause();v.removeAttribute('src');v.load()},mute(){},unMute(){}};
+      v.addEventListener('playing',()=>{tap.hidden=true});
+      v.addEventListener('ended',()=>{if(my!==sess||phase!=='after')return;phase='done';answered++;setDots(answered,STORY.length);si++;later(scene,900)});
+      v.addEventListener('error',()=>{if(my===sess){mode='yt';loadYT().then(scene).catch(fallback)}},{once:true});
+      say(s.intro,true).then(()=>{if(my===sess)start()});
+    }else
     player=new YT.Player('ytp',{videoId:s.vid,host:'https://www.youtube-nocookie.com',
       playerVars:{playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3},
       events:{
@@ -584,16 +597,16 @@ function story(){
         onStateChange:e=>{if(my!==sess)return;
           if(e.data===YT.PlayerState.PLAYING)tap.hidden=true;
           if(e.data===YT.PlayerState.ENDED&&phase==='after'){phase='done';answered++;setDots(answered,STORY.length);si++;later(scene,900)}},
-        onError:()=>{if(my===sess)fallback()}
+        onError:e=>{if(my===sess){console.warn('YouTube embed error',e.data);fallback()}}
       }});
     function start(){
       try{player.mute&&player.unMute();player.playVideo()}catch(e){}
-      later(()=>{try{if(player.getPlayerState()!==YT.PlayerState.PLAYING)tap.hidden=false}catch(e){tap.hidden=false}},1800);
+      later(()=>{try{if(player.getPlayerState()!==1)tap.hidden=false}catch(e){tap.hidden=false}},1800);
       clearInterval(poll);
       poll=setInterval(()=>{if(my!==sess){clearInterval(poll);return}
         try{if(!asked&&player.getCurrentTime()>=s.pause){asked=true;player.pauseVideo();ask()}}catch(e){}},150);
     }
-    tap.addEventListener('click',()=>{try{player.playVideo()}catch(e){}tap.hidden=true});
+    tap.addEventListener('click',()=>{try{player.playVideo()}catch(e){}if(mode!=='mp4')tap.hidden=true});
     function ask(){
       phase='ask';
       txt.innerHTML=`<p class="ask">${s.ask}</p><div class="choices"></div>`;
@@ -605,7 +618,7 @@ function story(){
             say(c.say).then(()=>{if(my!==sess)return;phase='after';
               txt.insertAdjacentHTML('beforeend','<p class="watch"><span class="wait" aria-hidden="true"><i></i><i></i><i></i></span> Watch what Buggu does…</p>');
               try{player.playVideo()}catch(e){}
-              later(()=>{try{if(player.getPlayerState()!==YT.PlayerState.PLAYING)tap.hidden=false}catch(e){}},1800)})}
+              later(()=>{try{if(player.getPlayerState()!==1)tap.hidden=false}catch(e){}},1800)})}
           else{b.classList.add('dim');soft();let rp=txt.querySelector('.reply');if(!rp){rp=el('p','reply');box.after(rp)}rp.textContent=c.say;
             say(c.say).then(ok=>{b.classList.remove('dim');if(ok){say(s.ask,true);nudge(s.ask)}})}});
         box.appendChild(b)});
