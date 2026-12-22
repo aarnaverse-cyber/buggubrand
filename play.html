@@ -121,7 +121,7 @@ main{padding-bottom:48px}
 .tile.story .ph{width:38%;flex:none}
 .tile.story .ph img{width:100%;height:100%;object-fit:cover}
 .tile.story .tx{padding:20px 18px 20px 0;display:flex;flex-direction:column;gap:6px;justify-content:center}
-.tile.story h2{font-size:1.9rem}
+.tile.story h2{font-size:1.7rem}
 .t-shapes{background:#D8F3EE}.t-colours{background:#FFE3EC}.t-numbers{background:#E3EDFF}
 .t-letters{background:#FFF1C4}.t-animals{background:#E6F6D9}.t-find{background:#EFE5FF}
 @media (max-width:980px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -190,6 +190,11 @@ main{padding-bottom:48px}
 .choice:hover{border-color:var(--gold);transform:translateY(-3px)}
 .choice .emo{font-size:clamp(2.8rem,9vw,4rem);line-height:1}
 .choice b{font-family:var(--display);font-size:clamp(1rem,2.8vw,1.25rem);text-align:center;line-height:1.15}
+.story .pic.vid{aspect-ratio:9/16;max-height:72vh;width:100%;max-width:340px;justify-self:center;position:relative;background:#1D2440}
+.story .pic.vid iframe{width:100%;height:100%;display:block;border:0}
+.tapplay{position:absolute;inset:auto 0 18px;margin:auto;width:max-content;font:800 1.2rem var(--display);background:var(--cap);color:#fff;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;z-index:2}
+.story .watch{display:flex;gap:10px;align-items:center;color:var(--muted);font-family:var(--display);font-weight:600}
+@media (max-width:700px){.story .pic.vid{aspect-ratio:9/16;max-height:62vh;width:auto;height:62vh}}
 .story .reply{font-size:1.05rem;color:var(--muted);background:var(--sun);border-radius:14px;padding:10px 14px}
 .choice.dim{opacity:.4}
 .choice.right{border-color:#37B24D;background:#EBFBEE}
@@ -252,8 +257,8 @@ main{padding-bottom:48px}
         <span class="ph"><img src="img/505uSiI8BfI.webp" alt=""></span>
         <span class="tx">
           <span class="eyebrow">Story time · 3–6</span>
-          <h2>What should Buggu do?</h2>
-          <p>Listen to Buggu's Big Park Day. The story stops and asks your child to choose what Buggu does next.</p>
+          <h2>Can you help Buggu take the right decision?</h2>
+          <p>Watch Buggu's videos. Each one stops at the big moment and asks your child what Buggu should do, then plays on.</p>
           <span class="stars" data-stars="story"></span>
         </span>
       </button>
@@ -288,7 +293,7 @@ main{padding-bottom:48px}
       <p style="margin-top:12px">Pick <b>Little ones</b> for fewer choices and easier rounds, or <b>Big kids</b> for counting to ten, the full alphabet and all eight shapes.</p>
     </div>
     <div class="skills">
-      <div><b>What should Buggu do?</b><span>Kindness, sharing and stranger safety. Pause after each choice and ask, "Why did Buggu do that?"</span></div>
+      <div><b>Can you help Buggu take the right decision?</b><span>Kindness, sharing and stranger safety. Pause after each choice and ask, "Why did Buggu do that?"</span></div>
       <div><b>Shapes and Colours</b><span>Naming and matching, the first steps to sorting and early maths.</span></div>
       <div><b>Numbers</b><span>Counting one object for one number, then recognising the numeral.</span></div>
       <div><b>ABC</b><span>Letter shapes and first sounds, with a picture for every letter. Use the ABC chart to explore freely.</span></div>
@@ -342,17 +347,17 @@ function nudge(text){later(()=>say('Can you help Buggu? '+text),11000)}
 function setDots(n,total){dots.innerHTML='';if(!total)return;for(let i=0;i<total;i++){const d=el('i');if(i<n)d.className='on';dots.appendChild(d)}}
 
 /* ---------- shell ---------- */
-const TITLES={story:"Buggu's Big Park Day",shapes:'Shapes',colours:'Colours',numbers:'Numbers',letters:'ABC',animals:'Animal sounds',find:'Find it'};
+const TITLES={story:"Can you help Buggu take the right decision?",shapes:'Shapes',colours:'Colours',numbers:'Numbers',letters:'ABC',animals:'Animal sounds',find:'Find it'};
 let current=null;
 function openGame(id){
-  sess++;clearTimers();if(canSpeak)speechSynthesis.cancel();
+  stopVideo();sess++;clearTimers();if(canSpeak)speechSynthesis.cancel();
   current=id;picker.hidden=true;stage.hidden=false;stage.classList.toggle('no-cap',id==='story');
   $('#gtitle').textContent=TITLES[id];board.innerHTML='';cap.textContent='';
   stage.querySelector('.celebrate')?.remove();
   GAMES[id]();
   const y=stage.getBoundingClientRect().top+scrollY-80;if(Math.abs(scrollY-y)>40)scrollTo({top:y,behavior:reduce?'auto':'smooth'});
 }
-function closeGame(){sess++;clearTimers();if(canSpeak)speechSynthesis.cancel();stage.hidden=true;picker.hidden=false;paintStars()}
+function closeGame(){stopVideo();sess++;clearTimers();if(canSpeak)speechSynthesis.cancel();stage.hidden=true;picker.hidden=false;paintStars()}
 function award(){stars[current]=(stars[current]||0)+1;store.set('buggu-stars',stars)}
 function celebrate(msg){
   award();yay();
@@ -522,50 +527,105 @@ function find(sceneName){
   ask();
 }
 
-/* ---------- interactive story ---------- */
+/* ---------- interactive video story ----------
+   Each scene plays one Buggu Short, pauses at `pause` seconds (the moment before Papa Babloo steps in),
+   asks the child what Buggu should do, then plays on to the end once the kind choice is picked.
+   Adjust `pause` per Short if a clip needs it. */
 const STORY=[
- {img:'VPLcPhvzx0g',text:"One sunny morning, Buggu tugged Papa Babloo's hand. \"Park, Papa! Park!\" So off they went to Gulmohar Park."},
- {img:'505uSiI8BfI',text:"At the park, Buggu saw a boy sitting all alone on the bench. His name was Raju. He looked a little sad."},
- {img:'505uSiI8BfI',ask:"What should Buggu do now?",choices:[
-   {e:'🤝',t:'Ask Raju to play',good:true,say:"Buggu waved. \"Raju, come and play with me!\" Raju smiled a big, big smile."},
-   {e:'🚶',t:'Walk away',say:"Hmm. Raju is still sitting all alone. How would you feel if you were Raju? Let's help Buggu choose again."}]},
- {img:'lTmYat87MVg',text:"Buggu and Raju ran to the sandpit. Their friend Meeku was there too. But there was only one red truck, and everybody wanted it!"},
- {img:'lTmYat87MVg',ask:"Buggu has the red truck. What should Buggu do now?",choices:[
-   {e:'🔁',t:'Take turns',good:true,say:"\"You can have a turn after me,\" said Buggu. Vroom, vroom! Everyone got a turn, and the sandpit was full of giggles."},
-   {e:'✊',t:'Keep it all day',say:"Oh no, Meeku and Raju look sad. Playing together is more fun. Let's choose again."}]},
- {img:'ry58MUInYeY',text:"Then a man Buggu did not know came close. \"Come with me,\" he said. \"I have a big red balloon for you!\""},
- {img:'ry58MUInYeY',ask:"What should Buggu do now?",choices:[
-   {e:'🏃',t:'Run to Papa and tell him',good:true,say:"Buggu ran straight to Papa Babloo. \"Papa, a man I don't know called me!\" Papa held him close. \"You did the right thing, Buggu.\""},
-   {e:'🎈',t:'Go with the man',say:"No, Buggu! We never go anywhere with someone we don't know, not even for a balloon. Let's choose again."}]},
- {img:'qWQl-txlnPA',text:"Papa Babloo gave Buggu the biggest bear hug. \"You were kind to Raju. You took turns with the truck. And you came to me when you felt unsure.\""},
- {img:'qWQl-txlnPA',end:true,text:"Papa Babloo says: when you are not sure, tell someone you trust."}
+ {vid:'505uSiI8BfI',pause:4.5,intro:"Let's watch Buggu at the park.",
+  ask:"Someone is sitting all alone. What should Buggu do now?",choices:[
+   {e:'🤝',t:'Ask him to play',good:true,say:"Yes! Being friendly helps everyone feel happy. Let's see what Buggu does."},
+   {e:'🚶',t:'Walk away',say:"Hmm. Then he will still be sitting all alone. How would you feel? Let's help Buggu choose again."}]},
+ {vid:'lTmYat87MVg',pause:4.5,intro:"Now Buggu is playing with a friend.",
+  ask:"Both of them want the same toy. What should Buggu do now?",choices:[
+   {e:'🔁',t:'Take turns',good:true,say:"Yes! Taking turns means everyone gets to play. Let's watch."},
+   {e:'✊',t:'Keep it all for himself',say:"Oh no, his friend will feel sad. Playing together is more fun. Let's choose again."}]},
+ {vid:'ry58MUInYeY',pause:4.5,intro:"Let's see what happens next.",
+  ask:"Someone Buggu does not know is offering him a balloon. What should Buggu do now?",choices:[
+   {e:'🏃',t:'Run to Papa and tell him',good:true,say:"Yes! When we don't know someone, we always go to Papa or Mummy first. Let's watch."},
+   {e:'🎈',t:'Go with the stranger',say:"No! We never go anywhere with someone we don't know, not even for a balloon. Let's choose again."}]}
 ];
+let ytReady=null;
+function loadYT(){
+  if(ytReady)return ytReady;
+  ytReady=new Promise((res,rej)=>{
+    if(window.YT&&YT.Player)return res();
+    const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();res()};
+    const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=rej;document.head.appendChild(s);
+    setTimeout(()=>rej(new Error('timeout')),9000);
+  });
+  ytReady.catch(()=>{ytReady=null});
+  return ytReady;
+}
+let player=null,poll=null;
+function stopVideo(){clearInterval(poll);poll=null;try{player&&player.destroy()}catch(e){}player=null}
 function story(){
-  let p=0;const asks=STORY.filter(s=>s.ask).length;let answered=0;setDots(0,asks);
-  function page(){
-    const s=STORY[p];board.innerHTML='';
-    if(s.end){say(s.text).then(()=>later(()=>celebrate('You helped Buggu make good choices. Here is a star ★'),400));
-      board.innerHTML=`<div class="story"><div class="pic"><img src="img/${s.img}.webp" alt=""></div><div class="txt"><p>${s.text}</p></div></div>`;return}
-    const wrap=el('div','story');wrap.innerHTML=`<div class="pic"><img src="img/${s.img}.webp" alt=""></div><div class="txt"></div>`;
-    const txt=wrap.querySelector('.txt');board.appendChild(wrap);
-    if(s.ask){
-      txt.innerHTML=`<p class="ask">${s.ask}</p><div class="choices"></div><span class="wait" aria-hidden="true"><i></i><i></i><i></i></span>`;
+  let si=0,answered=0;setDots(0,STORY.length);
+  const my=sess;
+  board.innerHTML='<p class="caption" style="min-height:0">Getting the story ready…</p>';
+  loadYT().then(()=>{if(my===sess)scene()}).catch(()=>{if(my===sess)fallback()});
+  function layout(s){
+    board.innerHTML='';
+    const wrap=el('div','story');
+    wrap.innerHTML=`<div class="pic vid"><div id="ytp"></div><button class="tapplay" type="button" hidden>▶ Tap to play</button></div><div class="txt"></div>`;
+    board.appendChild(wrap);return wrap;
+  }
+  function scene(){
+    stopVideo();
+    if(si>=STORY.length)return celebrate('You helped Buggu make the right choices. Here is a star ★');
+    const s=STORY[si],wrap=layout(s),txt=wrap.querySelector('.txt'),tap=wrap.querySelector('.tapplay');
+    let asked=false,phase='intro';
+    txt.innerHTML=`<p>${s.intro}</p><p class="watch"><span class="wait" aria-hidden="true"><i></i><i></i><i></i></span> Watch carefully…</p>`;
+    player=new YT.Player('ytp',{videoId:s.vid,host:'https://www.youtube-nocookie.com',
+      playerVars:{playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3},
+      events:{
+        onReady:()=>{if(my!==sess)return;
+          say(s.intro,true).then(()=>{if(my!==sess)return;start()})},
+        onStateChange:e=>{if(my!==sess)return;
+          if(e.data===YT.PlayerState.PLAYING)tap.hidden=true;
+          if(e.data===YT.PlayerState.ENDED&&phase==='after'){phase='done';answered++;setDots(answered,STORY.length);si++;later(scene,900)}},
+        onError:()=>{if(my===sess)fallback()}
+      }});
+    function start(){
+      try{player.mute&&player.unMute();player.playVideo()}catch(e){}
+      later(()=>{try{if(player.getPlayerState()!==YT.PlayerState.PLAYING)tap.hidden=false}catch(e){tap.hidden=false}},1800);
+      clearInterval(poll);
+      poll=setInterval(()=>{if(my!==sess){clearInterval(poll);return}
+        try{if(!asked&&player.getCurrentTime()>=s.pause){asked=true;player.pauseVideo();ask()}}catch(e){}},150);
+    }
+    tap.addEventListener('click',()=>{try{player.playVideo()}catch(e){}tap.hidden=true});
+    function ask(){
+      phase='ask';
+      txt.innerHTML=`<p class="ask">${s.ask}</p><div class="choices"></div>`;
       const box=txt.querySelector('.choices');let locked=false;
       s.choices.forEach(c=>{const b=el('button','choice',`<span class="emo" aria-hidden="true">${c.e}</span><b>${c.t}</b>`);b.type='button';
         b.addEventListener('click',()=>{if(locked)return;clearTimers();
-          if(c.good){locked=true;txt.querySelector('.reply')?.remove();b.classList.add('right');yay();confetti(b);answered++;setDots(answered,asks);txt.querySelector('.wait')?.remove();
-            txt.querySelector('.ask').insertAdjacentHTML('afterend',`<p>${c.say}</p>`);
-            say(c.say).then(()=>later(()=>{p++;page()},900))}
-          else{b.classList.add('dim');soft();let rp=txt.querySelector('.reply');if(!rp){rp=el('p','reply');txt.querySelector('.choices').after(rp)}rp.textContent=c.say;say(c.say).then(ok=>{b.classList.remove('dim');if(ok){say(s.ask,true);nudge(s.ask)}})}});
+          if(c.good){locked=true;b.classList.add('right');yay();confetti(b);txt.querySelector('.reply')?.remove();
+            txt.querySelector('.choices').insertAdjacentHTML('afterend',`<p class="reply">${c.say}</p>`);
+            say(c.say).then(()=>{if(my!==sess)return;phase='after';
+              txt.insertAdjacentHTML('beforeend','<p class="watch"><span class="wait" aria-hidden="true"><i></i><i></i><i></i></span> Watch what Buggu does…</p>');
+              try{player.playVideo()}catch(e){}
+              later(()=>{try{if(player.getPlayerState()!==YT.PlayerState.PLAYING)tap.hidden=false}catch(e){}},1800)})}
+          else{b.classList.add('dim');soft();let rp=txt.querySelector('.reply');if(!rp){rp=el('p','reply');box.after(rp)}rp.textContent=c.say;
+            say(c.say).then(ok=>{b.classList.remove('dim');if(ok){say(s.ask,true);nudge(s.ask)}})}});
         box.appendChild(b)});
       say(s.ask,true);later(()=>say('Tap a picture to help Buggu choose!'),11000);later(()=>say(s.ask),24000);
-    }else{
-      txt.innerHTML=`<p>${s.text}</p>`;const nb=el('button','bigbtn next','Next');nb.type='button';
-      nb.addEventListener('click',()=>{clearTimers();p++;page()});txt.appendChild(nb);
-      lastPrompt=s.text;say(s.text).then(ok=>{if(ok)later(()=>{p++;page()},1400)});
     }
   }
-  page();
+  /* If YouTube can't load (offline, blocked network), tell the same story with still frames. */
+  function fallback(){
+    stopVideo();if(si>=STORY.length)return;
+    const s=STORY[si];board.innerHTML='';
+    const wrap=el('div','story');wrap.innerHTML=`<div class="pic"><img src="img/${s.vid}.webp" alt=""></div><div class="txt"><p class="ask">${s.ask}</p><div class="choices"></div></div>`;
+    board.appendChild(wrap);const txt=wrap.querySelector('.txt'),box=txt.querySelector('.choices');let locked=false;
+    s.choices.forEach(c=>{const b=el('button','choice',`<span class="emo" aria-hidden="true">${c.e}</span><b>${c.t}</b>`);b.type='button';
+      b.addEventListener('click',()=>{if(locked)return;clearTimers();
+        if(c.good){locked=true;b.classList.add('right');yay();confetti(b);answered++;setDots(answered,STORY.length);
+          say(c.say).then(()=>later(()=>{si++;si>=STORY.length?celebrate('You helped Buggu make the right choices. Here is a star ★'):fallback()},700))}
+        else{b.classList.add('dim');soft();say(c.say).then(ok=>{b.classList.remove('dim');if(ok){say(s.ask,true);nudge(s.ask)}})}});
+      box.appendChild(b)});
+    say(s.intro+' '+s.ask,true);
+  }
 }
 
 const GAMES={story,shapes,colours,numbers,letters,animals,find:()=>find()};
