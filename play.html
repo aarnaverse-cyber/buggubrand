@@ -330,20 +330,28 @@ const canSpeak='speechSynthesis' in window;
 let voice=null, sess=0, timers=[], lastPrompt='', spk=0;
 function pickVoice(){if(!canSpeak)return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
 if(canSpeak){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const VO=new Set(["a-boy-is-sitting-all-alone","a-is-for-apple","b-is-for-ball","being-friendly-helps-everyone-feel-happy","c-is-for-cat","can-you-find-the-circle","can-you-find-the-diamond","can-you-find-the-heart","can-you-find-the-oval","can-you-find-the-rectangle","can-you-find-the-square","can-you-find-the-star","can-you-find-the-triangle","can-you-help-buggu","d-is-for-dog","e-is-for-elephant","eight","f-is-for-fish","find-the-blue-balloon","find-the-brown-balloon","find-the-circle","find-the-diamond","find-the-green-balloon","find-the-heart","find-the-letter-a","find-the-letter-b","find-the-letter-c","find-the-letter-d","find-the-letter-e","find-the-letter-f","find-the-letter-g","find-the-letter-h","find-the-letter-i","find-the-letter-j","find-the-letter-k","find-the-letter-l","find-the-letter-m","find-the-letter-n","find-the-letter-o","find-the-letter-p","find-the-letter-q","find-the-letter-r","find-the-letter-s","find-the-letter-t","find-the-letter-u","find-the-letter-v","find-the-letter-w","find-the-letter-x","find-the-letter-y","find-the-letter-z","find-the-orange-balloon","find-the-oval","find-the-pink-balloon","find-the-purple-balloon","find-the-rectangle","find-the-red-balloon","find-the-square","find-the-star","find-the-triangle","find-the-yellow-balloon","five","four","g-is-for-grapes","h-is-for-house","here-is-a-star","here-is-a-star-for-you","his-friend-wants-the-red-truck-too","hmm","how-many-apples","how-many-balloons","how-many-bananas","how-many-ducks","how-many-fish","how-many-flowers","how-many-ladybirds","how-many-stars","how-would-you-feel","i-is-for-ice-cream","j-is-for-juice","k-is-for-kite","l-is-for-lion","lets-choose-again","lets-count-together","lets-go-to-the-park-with-buggu","lets-help-buggu-choose-again","lets-see-what-buggu-does","lets-see-what-happens-at-the-park-gate","lets-watch","m-is-for-monkey","n-is-for-nose","nine","no","now-buggu-is-playing-in-the-sandpit","now-tap-the-number-eight","now-tap-the-number-five","now-tap-the-number-four","now-tap-the-number-nine","now-tap-the-number-one","now-tap-the-number-seven","now-tap-the-number-six","now-tap-the-number-ten","now-tap-the-number-three","now-tap-the-number-two","o-is-for-orange","oh-no-his-friend-will-feel-sad","one","p-is-for-pig","playing-together-is-more-fun","q-is-for-queen","r-is-for-rabbit","s-is-for-sun","seven","six","someone-buggu-does-not-know-is-offering-him-a-balloon","t-is-for-tree","taking-turns-means-everyone-gets-to-play","tap-a-picture-to-help-buggu-choose","tap-any-letter-to-hear-it","tap-them-to-count","ten","that-balloon-is-blue","that-balloon-is-brown","that-balloon-is-green","that-balloon-is-orange","that-balloon-is-pink","that-balloon-is-purple","that-balloon-is-red","that-balloon-is-yellow","that-one-is-blue","that-one-is-brown","that-one-is-green","that-one-is-orange","that-one-is-pink","that-one-is-purple","that-one-is-red","that-one-is-yellow","thats-a-circle","thats-a-diamond","thats-a-heart","thats-a-rectangle","thats-a-square","thats-a-star","thats-a-triangle","thats-an-oval","thats-eight","thats-five","thats-four","thats-nine","thats-one","thats-seven","thats-six","thats-ten","thats-the-ball","thats-the-bed","thats-the-bee","thats-the-bird","thats-the-books","thats-the-bucket","thats-the-butterfly","thats-the-cat","thats-the-circle","thats-the-clock","thats-the-cloud","thats-the-cow","thats-the-diamond","thats-the-dog","thats-the-duck","thats-the-flower-pot","thats-the-frog","thats-the-heart","thats-the-horse","thats-the-house","thats-the-kite","thats-the-lamp","thats-the-letter-a","thats-the-letter-b","thats-the-letter-c","thats-the-letter-d","thats-the-letter-e","thats-the-letter-f","thats-the-letter-g","thats-the-letter-h","thats-the-letter-i","thats-the-letter-j","thats-the-letter-k","thats-the-letter-l","thats-the-letter-m","thats-the-letter-n","thats-the-letter-o","thats-the-letter-p","thats-the-letter-q","thats-the-letter-r","thats-the-letter-s","thats-the-letter-t","thats-the-letter-u","thats-the-letter-v","thats-the-letter-w","thats-the-letter-x","thats-the-letter-y","thats-the-letter-z","thats-the-lion","thats-the-oval","thats-the-owl","thats-the-pig","thats-the-rectangle","thats-the-rooster","thats-the-sheep","thats-the-shoes","thats-the-square","thats-the-star","thats-the-sun","thats-the-teddy-bear","thats-the-toy-truck","thats-the-tree","thats-the-triangle","thats-the-watering-can","thats-the-window","thats-three","thats-two","the-bee-says-buzz-buzz","the-cat-says-meow","the-cow-says-moo","the-dog-says-woof-woof","the-duck-says-quack-quack","the-frog-says-ribbit-ribbit","the-horse-says-neigh","the-lion-says-roar","the-owl-says-hoo-hoo","the-pig-says-oink-oink","the-rooster-says-cock-a-doodle-doo","the-sheep-says-baa-baa","then-he-will-still-be-sitting-all-alone","three","two","u-is-for-umbrella","v-is-for-van","w-is-for-watch","we-never-go-anywhere-with-someone-we-dont-know-not-even-for-a-balloon","well-done","what-should-buggu-do-now","when-we-dont-know-someone-we-always-go-to-papa-or-mummy-first","where-is-the-ball","where-is-the-bed","where-is-the-bird","where-is-the-books","where-is-the-bucket","where-is-the-butterfly","where-is-the-cat","where-is-the-clock","where-is-the-cloud","where-is-the-flower-pot","where-is-the-house","where-is-the-kite","where-is-the-lamp","where-is-the-shoes","where-is-the-sun","where-is-the-teddy-bear","where-is-the-toy-truck","where-is-the-tree","where-is-the-watering-can","where-is-the-window","which-balloon-is-blue","which-balloon-is-brown","which-balloon-is-green","which-balloon-is-orange","which-balloon-is-pink","which-balloon-is-purple","which-balloon-is-red","which-balloon-is-yellow","who-says-baa-baa","who-says-buzz-buzz","who-says-cock-a-doodle-doo","who-says-hoo-hoo","who-says-meow","who-says-moo","who-says-neigh","who-says-oink-oink","who-says-quack-quack","who-says-ribbit-ribbit","who-says-roar","who-says-woof-woof","x-is-for-xylophone","y-is-for-yo-yo","yes","you-finished-abc","you-finished-animal-sounds","you-finished-colours","you-finished-numbers","you-finished-shapes","you-found-everything-in-the-bedroom","you-found-everything-in-the-garden","you-helped-buggu-make-the-right-choices","z-is-for-zebra"]);
+const slug=t=>t.toLowerCase().replace(/[\u2019']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const aud=new Audio();aud.preload='auto';let pend=null;
+function stopAudio(){try{aud.pause()}catch(e){}if(pend){const f=pend;pend=null;f()}if(canSpeak)speechSynthesis.cancel()}
+function playClip(k){return new Promise(res=>{
+  let done=false;const fin=()=>{if(done)return;done=true;if(pend===fin)pend=null;aud.onended=aud.onerror=null;res()};
+  pend=fin;aud.onended=fin;aud.onerror=fin;aud.src='audio/'+k+'.mp3';
+  const p=aud.play();if(p&&p.catch)p.catch(fin);setTimeout(fin,12000);
+})}
+function speakTTS(text){if(!canSpeak)return new Promise(r=>setTimeout(r,Math.min(2600,700+text.length*35)));
+  return new Promise(res=>{const u=new SpeechSynthesisUtterance(text);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-IN';
+    u.rate=.9;u.pitch=1.05;let done=false;const fin=()=>{if(!done){done=true;if(pend===fin)pend=null;res()}};pend=fin;
+    u.onend=fin;u.onerror=fin;setTimeout(fin,1500+text.length*95);speechSynthesis.speak(u)})}
 function say(text,prompt){
   if(prompt)lastPrompt=text;
   cap.textContent=text;
-  const id=++spk;
-  if(!soundOn||!canSpeak)return new Promise(r=>later(()=>r(id===spk),Math.min(2600,700+text.length*35)));
-  return new Promise(res=>{
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text);
-    if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-IN';
-    u.rate=.88;u.pitch=1.15;
-    let done=false;const fin=()=>{if(!done){done=true;res(id===spk)}};
-    u.onend=fin;u.onerror=fin;setTimeout(fin,1500+text.length*95);
-    speechSynthesis.speak(u);
-  });
+  const id=++spk;stopAudio();
+  if(!soundOn)return new Promise(r=>later(()=>r(id===spk),Math.min(2600,700+text.length*35)));
+  const parts=(text.match(/[^.!?]+[.!?]*/g)||[]).map(x=>x.trim()).filter(x=>slug(x));
+  return (async()=>{for(const p of parts){if(id!==spk)return false;const k=slug(p);
+      if(VO.has(k))await playClip(k);else{if(window.console)console.warn('no voice clip:',p);await speakTTS(p)}}
+    return id===spk})();
 }
 let ac=null;
 function tone(fs,dur,type,gap){if(!soundOn)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;const s=t+i*gap;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.22,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+dur);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+dur+.05)})}catch(e){}}
@@ -360,14 +368,14 @@ function setDots(n,total){dots.innerHTML='';if(!total)return;for(let i=0;i<total
 const TITLES={story:"Can you help Buggu take the right decision?",shapes:'Shapes',colours:'Colours',numbers:'Numbers',letters:'ABC',animals:'Animal sounds',find:'Find it'};
 let current=null;
 function openGame(id){
-  stopVideo();sess++;clearTimers();if(canSpeak)speechSynthesis.cancel();
+  stopVideo();sess++;clearTimers();stopAudio();
   current=id;picker.hidden=true;stage.hidden=false;stage.classList.toggle('no-cap',id==='story');
   $('#gtitle').textContent=TITLES[id];board.innerHTML='';cap.textContent='';
   stage.querySelector('.celebrate')?.remove();
   GAMES[id]();
   const y=stage.getBoundingClientRect().top+scrollY-80;if(Math.abs(scrollY-y)>40)scrollTo({top:y,behavior:reduce?'auto':'smooth'});
 }
-function closeGame(){stopVideo();sess++;clearTimers();if(canSpeak)speechSynthesis.cancel();stage.hidden=true;picker.hidden=false;paintStars()}
+function closeGame(){stopVideo();sess++;clearTimers();stopAudio();stage.hidden=true;picker.hidden=false;paintStars()}
 function award(){stars[current]=(stars[current]||0)+1;store.set('buggu-stars',stars)}
 function celebrate(msg){
   award();yay();
@@ -386,7 +394,7 @@ $$('.seg button').forEach(b=>b.addEventListener('click',()=>{level=b.dataset.lev
 function paintLevel(){$$('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.level===level)))}
 const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>';
 function paintSound(){$$('.sound-toggle').forEach(b=>{b.setAttribute('aria-pressed',String(soundOn));b.innerHTML=soundOn?SPK+'<path d="M16 9a4 4 0 010 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sound on':SPK+'<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sound off'})}
-$$('.sound-toggle').forEach(b=>b.addEventListener('click',()=>{soundOn=!soundOn;store.set('buggu-sound',soundOn);if(!soundOn&&canSpeak)speechSynthesis.cancel();paintSound()}));
+$$('.sound-toggle').forEach(b=>b.addEventListener('click',()=>{soundOn=!soundOn;store.set('buggu-sound',soundOn);if(!soundOn)stopAudio();paintSound()}));
 
 /* ---------- generic five-round quiz ---------- */
 function quiz(make,total=5){
@@ -446,9 +454,9 @@ function numbers(){quiz(used=>{
     tray.style.pointerEvents='none';const bs=[...tray.children];bs.forEach(b=>{delete b.dataset.n;b.classList.remove('on')});counted=0;
     await say("Let's count together!");
     for(let i=0;i<bs.length;i++){bs[i].classList.add('on');bs[i].dataset.n=i+1;counted=i+1;await say(WORDS[i+1]);bs[i].classList.remove('on')}
-    await say(`${WORDS[N]}! Now find ${WORDS[N]}.`);tray.style.pointerEvents='';
+    await say(`That's ${WORDS[N]}! Now tap the number ${WORDS[N]}.`);tray.style.pointerEvents='';
   }
-  return{key:N,top:tray,prompt:`How many ${it.m}? Tap them to count!`,right:`Yes! ${WORDS[N]} ${N===1?it.o:it.m}!`,onWrong:countAloud,
+  return{key:N,top:tray,prompt:`How many ${it.m}? Tap them to count!`,right:`Yes! That's ${WORDS[N]}!`,onWrong:countAloud,
     options:opts.map(x=>({html:`<span class="big">${x}</span>`,label:String(x),correct:x===N}))};
 })}
 
@@ -462,7 +470,7 @@ function letters(){
   const mount=()=>{board.prepend(top)};
   function chart(){
     setDots(0,0);board.innerHTML='';mount();top.children[0].setAttribute('aria-pressed','false');top.children[1].setAttribute('aria-pressed','true');
-    const g=el('div','chart');ABC.forEach(([L,w,e],i)=>{const b=el('button','',`<b style="color:${LCOL[i%6]}">${L}</b><span>${e}</span>`);b.type='button';b.setAttribute('aria-label',`${L} for ${w}`);b.addEventListener('click',()=>{$$('.chart .on').forEach(x=>x.classList.remove('on'));b.classList.add('on');say(`${L}. ${L} is for ${w}.`,true)});g.appendChild(b)});
+    const g=el('div','chart');ABC.forEach(([L,w,e],i)=>{const b=el('button','',`<b style="color:${LCOL[i%6]}">${L}</b><span>${e}</span>`);b.type='button';b.setAttribute('aria-label',`${L} for ${w}`);b.addEventListener('click',()=>{$$('.chart .on').forEach(x=>x.classList.remove('on'));b.classList.add('on');say(`${L} is for ${w}.`,true)});g.appendChild(b)});
     board.appendChild(g);say('Tap any letter to hear it.',true);
   }
   quiz(used=>{
@@ -471,7 +479,7 @@ function letters(){
     const n=level==='little'?3:4,opts=shuffle([ans,...sample(pool.filter(x=>x!==ans),n-1)]);
     const clue=el('div','clue',`<span class="emo" aria-hidden="true">${e}</span><b>${L} is for ${w}</b>`);
     const wrap=el('div');wrap.style.cssText='display:flex;flex-direction:column;gap:14px;align-items:center';wrap.append(top,clue);
-    return{key:L,top:wrap,prompt:`${L} is for ${w}. Find the letter ${L}!`,right:`Yes! That's the letter ${L}. ${L} for ${w}!`,wrong:o=>`That's the letter ${o.L}. Find the letter ${L}!`,
+    return{key:L,top:wrap,prompt:`${L} is for ${w}. Find the letter ${L}!`,right:`Yes! That's the letter ${L}. ${L} is for ${w}.`,wrong:o=>`That's the letter ${o.L}. Find the letter ${L}!`,
       options:opts.map((x,i)=>({html:`<span class="big" style="color:${LCOL[i%6]}">${x[0]}</span>`,label:'letter '+x[0],L:x[0],correct:x===ans}))};
   });
 }
