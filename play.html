@@ -190,6 +190,16 @@ main{padding-bottom:48px}
 .choice:hover{border-color:var(--gold);transform:translateY(-3px)}
 .choice .emo{font-size:clamp(2.8rem,9vw,4rem);line-height:1}
 .choice b{font-family:var(--display);font-size:clamp(1rem,2.8vw,1.25rem);text-align:center;line-height:1.15}
+.vstory{display:flex;flex-direction:column;gap:16px;width:100%;max-width:960px}
+.vstory .screen{position:relative;aspect-ratio:16/9;width:min(100%,calc(58vh * 16 / 9));align-self:center;border-radius:22px;overflow:hidden;background:#1D2440;border:4px solid var(--sun);box-shadow:0 18px 40px -22px rgba(29,36,64,.5)}
+.vstory video{width:100%;height:100%;object-fit:cover;display:block}
+.vstory .txt{display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.vstory .lead{font-family:var(--display);font-weight:700;font-size:clamp(1.2rem,3vw,1.6rem)}
+.vstory .ask{font-family:var(--display);font-weight:800;font-size:clamp(1.4rem,3.8vw,2.1rem);color:var(--papa);text-wrap:balance}
+.vstory .choices{width:100%;max-width:640px}
+.vstory .reply{font-size:1.05rem;color:var(--muted);background:var(--sun);border-radius:14px;padding:10px 14px;max-width:640px}
+.vstory .watch{display:flex;gap:10px;align-items:center;color:var(--muted);font-family:var(--display);font-weight:600}
+.vstory .tapplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 1.3rem var(--display);background:var(--cap);color:#fff;border:0;border-radius:999px;padding:14px 26px;cursor:pointer;z-index:2}
 .story .pic.vid{aspect-ratio:9/16;max-height:72vh;width:100%;max-width:340px;justify-self:center;position:relative;background:#1D2440}
 .story .pic.vid iframe{width:100%;height:100%;display:block;border:0}
 .tapplay{position:absolute;inset:auto 0 18px;margin:auto;width:max-content;font:800 1.2rem var(--display);background:var(--cap);color:#fff;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;z-index:2}
@@ -258,7 +268,7 @@ main{padding-bottom:48px}
         <span class="tx">
           <span class="eyebrow">Story time · 3–6</span>
           <h2>Can you help Buggu take the right decision?</h2>
-          <p>Watch Buggu's videos. Each one stops at the big moment and asks your child what Buggu should do, then plays on.</p>
+          <p>Three short Buggu films. Each one stops at the big moment and asks your child what Buggu should do, then shows what happens.</p>
           <span class="stars" data-stars="story"></span>
         </span>
       </button>
@@ -528,116 +538,62 @@ function find(sceneName){
 }
 
 /* ---------- interactive video story ----------
-   Each scene plays one Buggu Short, pauses at `pause` seconds (the moment before Papa Babloo steps in),
-   asks the child what Buggu should do, then plays on to the end once the kind choice is picked.
-   Adjust `pause` per Short if a clip needs it. */
+   Each scene has two clips in /video: <id>-moment.mp4 ends exactly where Buggu must choose,
+   <id>-outcome.mp4 plays after the child picks the kind choice. If a clip can't play,
+   the scene falls back to a still frame so the story still works. */
 const STORY=[
- {vid:'505uSiI8BfI',pause:4.5,intro:"Let's watch Buggu at the park.",
-  ask:"Someone is sitting all alone. What should Buggu do now?",choices:[
+ {id:'s1',poster:'img/story-s1.webp',intro:"Let's go to the park with Buggu.",
+  ask:"A boy is sitting all alone. What should Buggu do now?",choices:[
    {e:'🤝',t:'Ask him to play',good:true,say:"Yes! Being friendly helps everyone feel happy. Let's see what Buggu does."},
    {e:'🚶',t:'Walk away',say:"Hmm. Then he will still be sitting all alone. How would you feel? Let's help Buggu choose again."}]},
- {vid:'lTmYat87MVg',pause:4.5,intro:"Now Buggu is playing with a friend.",
-  ask:"Both of them want the same toy. What should Buggu do now?",choices:[
+ {id:'s2',poster:'img/story-s2.webp',intro:"Now Buggu is playing in the sandpit.",
+  ask:"His friend wants the red truck too. What should Buggu do now?",choices:[
    {e:'🔁',t:'Take turns',good:true,say:"Yes! Taking turns means everyone gets to play. Let's watch."},
    {e:'✊',t:'Keep it all for himself',say:"Oh no, his friend will feel sad. Playing together is more fun. Let's choose again."}]},
- {vid:'ry58MUInYeY',pause:4.5,intro:"Let's see what happens next.",
+ {id:'s3',poster:'img/story-s3.webp',intro:"Let's see what happens at the park gate.",
   ask:"Someone Buggu does not know is offering him a balloon. What should Buggu do now?",choices:[
    {e:'🏃',t:'Run to Papa and tell him',good:true,say:"Yes! When we don't know someone, we always go to Papa or Mummy first. Let's watch."},
    {e:'🎈',t:'Go with the stranger',say:"No! We never go anywhere with someone we don't know, not even for a balloon. Let's choose again."}]}
 ];
-let ytReady=null;
-function loadYT(){
-  if(ytReady)return ytReady;
-  ytReady=new Promise((res,rej)=>{
-    if(window.YT&&YT.Player)return res();
-    const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();res()};
-    const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=rej;document.head.appendChild(s);
-    setTimeout(()=>rej(new Error('timeout')),9000);
-  });
-  ytReady.catch(()=>{ytReady=null});
-  return ytReady;
-}
-let player=null,poll=null;
-function stopVideo(){clearInterval(poll);poll=null;try{player&&player.destroy()}catch(e){}player=null}
+let vidEl=null;
+function stopVideo(){if(vidEl){try{vidEl.pause();vidEl.removeAttribute('src');vidEl.load()}catch(e){}vidEl=null}}
 function story(){
-  let si=0,answered=0;setDots(0,STORY.length);
-  const my=sess;
-  board.innerHTML='<p class="caption" style="min-height:0">Getting the story ready…</p>';
-  const hasMp4=id=>fetch('video/'+id+'.mp4',{method:'HEAD'}).then(r=>r.ok&&/video/.test(r.headers.get('content-type')||'')).catch(()=>false);
-  hasMp4(STORY[0].vid).then(ok=>{if(my!==sess)return;
-    if(ok){mode='mp4';scene()}else loadYT().then(()=>{if(my===sess){mode='yt';scene()}}).catch(()=>{if(my===sess)fallback()})});
-  let mode='yt';
-  function layout(s){
-    board.innerHTML='';
-    const wrap=el('div','story');
-    wrap.innerHTML=`<div class="pic vid"><div id="ytp"></div><button class="tapplay" type="button" hidden>▶ Tap to play</button></div><div class="txt"></div>`;
-    board.appendChild(wrap);return wrap;
-  }
+  let si=0,answered=0;setDots(0,STORY.length);const my=sess;
+  scene();
   function scene(){
     stopVideo();
     if(si>=STORY.length)return celebrate('You helped Buggu make the right choices. Here is a star ★');
-    const s=STORY[si],wrap=layout(s),txt=wrap.querySelector('.txt'),tap=wrap.querySelector('.tapplay');
-    let asked=false,phase='intro';
-    txt.innerHTML=`<p>${s.intro}</p><p class="watch"><span class="wait" aria-hidden="true"><i></i><i></i><i></i></span> Watch carefully…</p>`;
-    if(mode==='mp4'){
-      const v=document.createElement('video');v.src='video/'+s.vid+'.mp4';v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');
-      v.style.cssText='width:100%;height:100%;object-fit:cover;display:block';wrap.querySelector('#ytp').replaceWith(v);
-      player={playVideo:()=>v.play().then(()=>{tap.hidden=true}).catch(()=>{tap.hidden=false}),pauseVideo:()=>v.pause(),getCurrentTime:()=>v.currentTime,
-        getPlayerState:()=>v.paused?2:1,destroy:()=>{v.pause();v.removeAttribute('src');v.load()},mute(){},unMute(){}};
-      v.addEventListener('playing',()=>{tap.hidden=true});
-      v.addEventListener('ended',()=>{if(my!==sess||phase!=='after')return;phase='done';answered++;setDots(answered,STORY.length);si++;later(scene,900)});
-      v.addEventListener('error',()=>{if(my===sess){mode='yt';loadYT().then(scene).catch(fallback)}},{once:true});
-      say(s.intro,true).then(()=>{if(my===sess)start()});
-    }else
-    player=new YT.Player('ytp',{videoId:s.vid,host:'https://www.youtube-nocookie.com',
-      playerVars:{playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3},
-      events:{
-        onReady:()=>{if(my!==sess)return;
-          say(s.intro,true).then(()=>{if(my!==sess)return;start()})},
-        onStateChange:e=>{if(my!==sess)return;
-          if(e.data===YT.PlayerState.PLAYING)tap.hidden=true;
-          if(e.data===YT.PlayerState.ENDED&&phase==='after'){phase='done';answered++;setDots(answered,STORY.length);si++;later(scene,900)}},
-        onError:e=>{if(my===sess){console.warn('YouTube embed error',e.data);fallback()}}
-      }});
-    function start(){
-      try{player.mute&&player.unMute();player.playVideo()}catch(e){}
-      later(()=>{try{if(player.getPlayerState()!==1)tap.hidden=false}catch(e){tap.hidden=false}},1800);
-      clearInterval(poll);
-      poll=setInterval(()=>{if(my!==sess){clearInterval(poll);return}
-        try{if(!asked&&player.getCurrentTime()>=s.pause){asked=true;player.pauseVideo();ask()}}catch(e){}},150);
-    }
-    tap.addEventListener('click',()=>{try{player.playVideo()}catch(e){}if(mode!=='mp4')tap.hidden=true});
+    const s=STORY[si];board.innerHTML='';
+    const wrap=el('div','vstory');
+    wrap.innerHTML=`<div class="screen"><video playsinline preload="auto" poster="${s.poster}"></video><button class="tapplay" type="button" hidden>▶ Tap to play</button></div><div class="txt"><p class="lead">${s.intro}</p><p class="watch"><span class="wait" aria-hidden="true"><i></i><i></i><i></i></span> Watch carefully…</p></div>`;
+    board.appendChild(wrap);
+    const v=wrap.querySelector('video'),tap=wrap.querySelector('.tapplay'),txt=wrap.querySelector('.txt');vidEl=v;
+    let phase='moment',failed=false;
+    const play=src=>{v.src=src;v.load();tap.hidden=true;v.play().catch(()=>{if(my===sess)tap.hidden=false})};
+    tap.addEventListener('click',()=>{tap.hidden=true;v.play().catch(()=>{tap.hidden=false})});
+    v.addEventListener('playing',()=>{tap.hidden=true});
+    v.addEventListener('error',()=>{if(my!==sess||failed)return;failed=true;if(phase==='moment')ask();else next()});
+    v.addEventListener('ended',()=>{if(my!==sess)return;if(phase==='moment')ask();else if(phase==='outcome')next()});
+    say(s.intro,true).then(()=>{if(my===sess&&phase==='moment')play(`video/${s.id}-moment.mp4`)});
+    // if the clip never starts (blocked autoplay is handled by the tap button), move on after 20s
+    function next(){if(phase==='done')return;phase='done';answered++;setDots(answered,STORY.length);si++;later(scene,700)}
     function ask(){
-      phase='ask';
+      if(phase!=='moment')return;phase='ask';
       txt.innerHTML=`<p class="ask">${s.ask}</p><div class="choices"></div>`;
       const box=txt.querySelector('.choices');let locked=false;
       s.choices.forEach(c=>{const b=el('button','choice',`<span class="emo" aria-hidden="true">${c.e}</span><b>${c.t}</b>`);b.type='button';
         b.addEventListener('click',()=>{if(locked)return;clearTimers();
           if(c.good){locked=true;b.classList.add('right');yay();confetti(b);txt.querySelector('.reply')?.remove();
-            txt.querySelector('.choices').insertAdjacentHTML('afterend',`<p class="reply">${c.say}</p>`);
-            say(c.say).then(()=>{if(my!==sess)return;phase='after';
-              txt.insertAdjacentHTML('beforeend','<p class="watch"><span class="wait" aria-hidden="true"><i></i><i></i><i></i></span> Watch what Buggu does…</p>');
-              try{player.playVideo()}catch(e){}
-              later(()=>{try{if(player.getPlayerState()!==1)tap.hidden=false}catch(e){}},1800)})}
+            box.insertAdjacentHTML('afterend',`<p class="reply">${c.say}</p>`);
+            say(c.say).then(()=>{if(my!==sess)return;phase='outcome';
+              txt.innerHTML=`<p class="lead">${c.say}</p><p class="watch"><span class="wait" aria-hidden="true"><i></i><i></i><i></i></span> Watch what Buggu does…</p>`;
+              if(failed){later(next,1200);return}
+              play(`video/${s.id}-outcome.mp4`)})}
           else{b.classList.add('dim');soft();let rp=txt.querySelector('.reply');if(!rp){rp=el('p','reply');box.after(rp)}rp.textContent=c.say;
             say(c.say).then(ok=>{b.classList.remove('dim');if(ok){say(s.ask,true);nudge(s.ask)}})}});
         box.appendChild(b)});
       say(s.ask,true);later(()=>say('Tap a picture to help Buggu choose!'),11000);later(()=>say(s.ask),24000);
     }
-  }
-  /* If YouTube can't load (offline, blocked network), tell the same story with still frames. */
-  function fallback(){
-    stopVideo();if(si>=STORY.length)return;
-    const s=STORY[si];board.innerHTML='';
-    const wrap=el('div','story');wrap.innerHTML=`<div class="pic"><img src="img/${s.vid}.webp" alt=""></div><div class="txt"><p class="ask">${s.ask}</p><div class="choices"></div></div>`;
-    board.appendChild(wrap);const txt=wrap.querySelector('.txt'),box=txt.querySelector('.choices');let locked=false;
-    s.choices.forEach(c=>{const b=el('button','choice',`<span class="emo" aria-hidden="true">${c.e}</span><b>${c.t}</b>`);b.type='button';
-      b.addEventListener('click',()=>{if(locked)return;clearTimers();
-        if(c.good){locked=true;b.classList.add('right');yay();confetti(b);answered++;setDots(answered,STORY.length);
-          say(c.say).then(()=>later(()=>{si++;si>=STORY.length?celebrate('You helped Buggu make the right choices. Here is a star ★'):fallback()},700))}
-        else{b.classList.add('dim');soft();say(c.say).then(ok=>{b.classList.remove('dim');if(ok){say(s.ask,true);nudge(s.ask)}})}});
-      box.appendChild(b)});
-    say(s.intro+' '+s.ask,true);
   }
 }
 
