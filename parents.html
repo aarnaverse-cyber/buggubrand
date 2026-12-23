@@ -6,7 +6,7 @@
 <link rel="icon" href="img/b-logo.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="https://buggubrand.com/img/og.jpg">
-<meta name="description" content="Exclusive for parents: episode guides for every Buggu short, talk-time questions, a printable feelings chart, screen-time tips and a three-word stranger-safety rule.">
+<meta name="description" content="Exclusive for parents: a one-minute Buggu story, episode guides for every Buggu short, talk-time questions, a printable feelings chart, screen-time tips and a three-word stranger-safety rule.">
 <meta property="og:title" content="Exclusive for Parents | Buggu">
 <meta property="og:description" content="Exclusive for parents: episode guides for every Buggu short, talk-time questions, a printable feelings chart, screen-time tips and a three-word stranger-safety rule.">
 <meta property="og:url" content="https://buggubrand.com/parents.html">
@@ -114,6 +114,14 @@ section.blk{padding-block:28px;scroll-margin-top:84px}
 .blk-head h2{font-size:clamp(1.9rem,4.4vw,2.8rem);font-weight:800;margin-top:4px}
 .blk-head p{color:var(--muted);max-width:50ch}
 
+.st{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;align-items:start}
+.st-screen{aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:#1D2440;border:4px solid var(--gold);box-shadow:0 24px 50px -28px rgba(29,36,64,.55)}
+.st-screen video{width:100%;height:100%;display:block;object-fit:cover;background:#1D2440}
+.st-side{display:grid;gap:12px}
+.st-card{background:var(--sun);border:2px solid var(--lines);border-radius:18px;padding:14px 16px}
+.st-card b{font-family:var(--display);font-size:1.1rem;display:block;margin-bottom:4px}
+.st-card p{color:var(--muted);font-size:.97rem}
+@media (max-width:860px){.st{grid-template-columns:1fr}}
 .guides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .guide{background:#fff;border:2px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
 .guide .thumb{position:relative;display:block;aspect-ratio:4/3;overflow:hidden}
@@ -211,12 +219,28 @@ section.blk{padding-block:28px;scroll-margin-top:84px}
   </header>
 
   <nav class="jump" aria-label="On this page">
+    <a href="#story-time">Story time</a>
     <a href="#guides">Episode guides</a>
     <a href="#talk">Talk-time cards</a>
     <a href="#feelings">Feelings chart</a>
     <a href="#screen">Screen time</a>
     <a href="#safety">Safety</a>
   </nav>
+
+  <section class="blk" id="story-time">
+    <div class="blk-head">
+      <div><p class="eyebrow">Story time · 1 minute</p><h2>Buggu and the Angry Balloon</h2></div>
+      <p>A new one-minute story for calming down. Watch it together, then try the balloon breath the next time a tower falls.</p>
+    </div>
+    <div class="st">
+      <div class="st-screen"><video id="st-video" controls playsinline preload="metadata" poster="img/angry-balloon.webp"><source src="video/angry-balloon.mp4" type="video/mp4"></video></div>
+      <div class="st-side">
+        <div class="st-card"><b>Before you watch</b><p>Ask: "What do you do when you feel angry?" There's no wrong answer.</p></div>
+        <div class="st-card"><b>After you watch</b><p>Blow up an imaginary balloon together: three slow breaths in, three long puffs out. Then let it float away out of the window.</p></div>
+        <div class="st-card"><b>Use it at home</b><p>When a big feeling starts, say Papa Babloo's line: "Big feelings can float away. Just breathe." Then breathe together before you talk about what happened.</p></div>
+      </div>
+    </div>
+  </section>
 
   <section class="blk" id="guides">
     <div class="blk-head">
