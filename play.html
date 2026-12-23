@@ -92,6 +92,7 @@ body.locked{overflow:hidden}
 
 </style>
 
+<link rel="stylesheet" href="nav.css?v=1">
 </head>
 <body>
 <style>
@@ -238,7 +239,7 @@ main{padding-bottom:48px}
 <nav class="nav" aria-label="Main">
   <div class="wrap">
     <a class="brand" href="./"><img src="img/b-logo.webp" alt="">Buggu</a>
-    <div class="nav-links">
+    <div class="nav-links" id="nav-links">
       <a href="./#reels">Watch</a>
       <a href="play.html" aria-current="page">Play &amp; Learn</a>
       <a href="news.html">Buggu News</a>
@@ -246,6 +247,7 @@ main{padding-bottom:48px}
       <a href="parents.html">Exclusive for Parents</a>
       <a href="./#partner">Partner</a>
     </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu"><svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="lbl">Menu</span></button>
     <a class="btn btn-yt" href="https://www.youtube.com/@BugguTvOfficial?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a>
   </div>
 </nav>
@@ -625,5 +627,6 @@ const h=location.hash.slice(1);if(GAMES[h])$(`.tile[data-game="${h}"]`)?.scrollI
 </footer>
 
 <script defer src="/_vercel/insights/script.js"></script>
+<script src="nav.js?v=1" defer></script>
 </body>
 </html>
