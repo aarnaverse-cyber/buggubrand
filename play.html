@@ -252,6 +252,45 @@ main{padding-bottom:48px}
 .skills b{font-family:var(--display);font-size:1.08rem}
 .skills span{display:block;color:var(--muted);font-size:.95rem}
 @media (max-width:820px){.parents{grid-template-columns:1fr;padding:20px}}
+/* Toys Go Home (drag and drop) */
+.tg{width:100%;max-width:940px;display:grid;gap:18px}
+.tg-homes{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(8px,2vw,16px)}
+.tg-home{appearance:none;font:inherit;color:var(--ink);border:4px dashed rgba(29,36,64,.18);border-radius:26px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:clamp(150px,24vw,200px);cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.tg-home .ic{font-size:clamp(2.4rem,7vw,3.6rem);line-height:1.1}
+.tg-home b{font-family:var(--display);font-weight:800;font-size:clamp(.95rem,2.4vw,1.25rem);text-align:center;line-height:1.1}
+.tg-home .slots{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:auto;min-height:46px;align-items:center}
+.tg-home .slots .in{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1;display:inline-block}
+.tg-home .slots .ghost{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1;opacity:.28;filter:grayscale(1)}
+.tg-home.over{border-style:solid;border-color:var(--gold);transform:scale(1.05);box-shadow:0 10px 24px -10px rgba(29,36,64,.35)}
+.tg-home.got{border-style:solid;border-color:#37B24D;animation:pop .5s ease}
+.tg-home.wrong{animation:shake .45s ease}
+.tg-home.hint{animation:boing .8s ease 2}
+.tg-rug{position:relative;min-height:180px;border-radius:30px;padding:22px 16px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:clamp(8px,2.4vw,20px);
+  background:repeating-linear-gradient(90deg,#FFF3C9 0 28px,#FFE7A6 28px 56px);border:4px solid #F3D37A;box-shadow:inset 0 0 0 8px rgba(255,255,255,.55)}
+.tg-toy{appearance:none;border:0;background:#fff;border-radius:24px;width:clamp(72px,17vw,96px);aspect-ratio:1;font-size:clamp(2.6rem,9vw,3.6rem);line-height:1;display:grid;place-items:center;cursor:grab;
+  box-shadow:0 6px 0 rgba(29,36,64,.12);transform:rotate(var(--r));touch-action:none;user-select:none;-webkit-user-select:none;position:relative;z-index:1}
+.tg-toy.lift{cursor:grabbing;z-index:20;box-shadow:0 18px 30px -8px rgba(29,36,64,.35)}
+.tg-toy.sel{outline:4px solid var(--gold);outline-offset:3px;animation:pop .4s ease}
+.tg-toy.hint{animation:wig .5s ease 3}
+.tg-toy:focus-visible,.tg-home:focus-visible{outline:4px solid var(--mask);outline-offset:3px}
+.tile.t-tidy{grid-column:1/-1;background:linear-gradient(120deg,#FFE6C7,#FFE0EC 55%,#DCEBFF);min-height:220px;flex-direction:row;align-items:stretch;gap:20px;padding:0;overflow:hidden}
+.tile.t-tidy .ph{width:42%;flex:none;position:relative}
+.tile.t-tidy .ph img{width:100%;height:100%;object-fit:cover}
+.tile.t-tidy .tx{padding:22px 22px 22px 0;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.tile.t-tidy h2{font-size:clamp(1.6rem,3.4vw,2.3rem)}
+.tile.t-tidy .toys{font-size:1.9rem;letter-spacing:.12em}
+.tile .newchip{display:inline-block;background:var(--papa);color:#fff;font-family:var(--display);font-weight:800;font-size:.72rem;letter-spacing:.06em;padding:2px 9px 1px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.tg-homes.four .tg-home b{font-size:clamp(.9rem,2.2vw,1.15rem)}
+@media (max-width:640px){
+  .tg{gap:12px}
+  .tg-home{min-height:84px;padding:6px 6px 4px;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;gap:2px 8px;border-radius:20px}
+  .tg-home .ic{font-size:2rem}
+  .tg-home .slots{width:100%;min-height:32px;margin-top:2px}
+  .tg-home .slots .in,.tg-home .slots .ghost{font-size:1.55rem}
+  .tg-rug{min-height:100px;padding:10px 8px;gap:8px;border-radius:24px}
+  .tg-toy{width:64px;font-size:2.35rem;border-radius:18px}
+}
+@media (max-width:640px){.tg-homes.four{grid-template-columns:repeat(2,minmax(0,1fr))}.tile.t-tidy{flex-direction:column}.tile.t-tidy .ph{width:100%;height:160px}.tile.t-tidy .tx{padding:0 16px 18px}}
 </style>
 
 <nav class="nav" aria-label="Main">
@@ -284,6 +323,16 @@ main{padding-bottom:48px}
       <button class="pill sound-toggle" type="button" aria-pressed="true"></button>
     </div>
     <div class="tiles">
+      <button class="tile t-tidy" type="button" data-game="tidy">
+        <span class="ph"><img src="img/tidy-game.webp" alt="Buggu putting his teddy into the toy box while Papa Babloo watches" width="800" height="450"></span>
+        <span class="tx">
+          <span class="eyebrow">Drag and drop · 2–6 <span class="newchip">NEW</span></span>
+          <h2>Toys Go Home</h2>
+          <p>Buggu's room is a mess. Drag each toy to where it lives: balls in the basket, books on the shelf, teddy into bed. Little fingers can tap the toy, then tap its home.</p>
+          <span class="toys" aria-hidden="true">⚽ 📕 🧸 🚒 🥁</span>
+          <span class="stars" data-stars="tidy"></span>
+        </span>
+      </button>
       <button class="tile story" type="button" data-game="story">
         <span class="ph"><img src="img/505uSiI8BfI.webp" alt=""></span>
         <span class="tx">
@@ -351,7 +400,7 @@ const canSpeak='speechSynthesis' in window;
 let voice=null, sess=0, timers=[], lastPrompt='', spk=0;
 function pickVoice(){if(!canSpeak)return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
 if(canSpeak){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-const VO=new Set(["a-boy-is-sitting-all-alone","a-is-for-apple","b-is-for-ball","being-friendly-helps-everyone-feel-happy","c-is-for-cat","can-you-find-the-circle","can-you-find-the-diamond","can-you-find-the-heart","can-you-find-the-oval","can-you-find-the-rectangle","can-you-find-the-square","can-you-find-the-star","can-you-find-the-triangle","can-you-help-buggu","d-is-for-dog","e-is-for-elephant","eight","f-is-for-fish","find-the-blue-balloon","find-the-brown-balloon","find-the-circle","find-the-diamond","find-the-green-balloon","find-the-heart","find-the-letter-a","find-the-letter-b","find-the-letter-c","find-the-letter-d","find-the-letter-e","find-the-letter-f","find-the-letter-g","find-the-letter-h","find-the-letter-i","find-the-letter-j","find-the-letter-k","find-the-letter-l","find-the-letter-m","find-the-letter-n","find-the-letter-o","find-the-letter-p","find-the-letter-q","find-the-letter-r","find-the-letter-s","find-the-letter-t","find-the-letter-u","find-the-letter-v","find-the-letter-w","find-the-letter-x","find-the-letter-y","find-the-letter-z","find-the-orange-balloon","find-the-oval","find-the-pink-balloon","find-the-purple-balloon","find-the-rectangle","find-the-red-balloon","find-the-square","find-the-star","find-the-triangle","find-the-yellow-balloon","five","four","g-is-for-grapes","h-is-for-house","here-is-a-star","here-is-a-star-for-you","his-friend-wants-the-red-truck-too","hmm","how-many-apples","how-many-balloons","how-many-bananas","how-many-ducks","how-many-fish","how-many-flowers","how-many-ladybirds","how-many-stars","how-would-you-feel","i-is-for-ice-cream","j-is-for-juice","k-is-for-kite","l-is-for-lion","lets-choose-again","lets-count-together","lets-go-to-the-park-with-buggu","lets-help-buggu-choose-again","lets-see-what-buggu-does","lets-see-what-happens-at-the-park-gate","lets-watch","m-is-for-monkey","n-is-for-nose","nine","no","now-buggu-is-playing-in-the-sandpit","now-tap-the-number-eight","now-tap-the-number-five","now-tap-the-number-four","now-tap-the-number-nine","now-tap-the-number-one","now-tap-the-number-seven","now-tap-the-number-six","now-tap-the-number-ten","now-tap-the-number-three","now-tap-the-number-two","o-is-for-orange","oh-no-his-friend-will-feel-sad","one","p-is-for-pig","playing-together-is-more-fun","q-is-for-queen","r-is-for-rabbit","s-is-for-sun","seven","six","someone-buggu-does-not-know-is-offering-him-a-balloon","t-is-for-tree","taking-turns-means-everyone-gets-to-play","tap-a-picture-to-help-buggu-choose","tap-any-letter-to-hear-it","tap-them-to-count","ten","that-balloon-is-blue","that-balloon-is-brown","that-balloon-is-green","that-balloon-is-orange","that-balloon-is-pink","that-balloon-is-purple","that-balloon-is-red","that-balloon-is-yellow","that-one-is-blue","that-one-is-brown","that-one-is-green","that-one-is-orange","that-one-is-pink","that-one-is-purple","that-one-is-red","that-one-is-yellow","thats-a-circle","thats-a-diamond","thats-a-heart","thats-a-rectangle","thats-a-square","thats-a-star","thats-a-triangle","thats-an-oval","thats-eight","thats-five","thats-four","thats-nine","thats-one","thats-seven","thats-six","thats-ten","thats-the-ball","thats-the-bed","thats-the-bee","thats-the-bird","thats-the-books","thats-the-bucket","thats-the-butterfly","thats-the-cat","thats-the-circle","thats-the-clock","thats-the-cloud","thats-the-cow","thats-the-diamond","thats-the-dog","thats-the-duck","thats-the-flower-pot","thats-the-frog","thats-the-heart","thats-the-horse","thats-the-house","thats-the-kite","thats-the-lamp","thats-the-letter-a","thats-the-letter-b","thats-the-letter-c","thats-the-letter-d","thats-the-letter-e","thats-the-letter-f","thats-the-letter-g","thats-the-letter-h","thats-the-letter-i","thats-the-letter-j","thats-the-letter-k","thats-the-letter-l","thats-the-letter-m","thats-the-letter-n","thats-the-letter-o","thats-the-letter-p","thats-the-letter-q","thats-the-letter-r","thats-the-letter-s","thats-the-letter-t","thats-the-letter-u","thats-the-letter-v","thats-the-letter-w","thats-the-letter-x","thats-the-letter-y","thats-the-letter-z","thats-the-lion","thats-the-oval","thats-the-owl","thats-the-pig","thats-the-rectangle","thats-the-rooster","thats-the-sheep","thats-the-shoes","thats-the-square","thats-the-star","thats-the-sun","thats-the-teddy-bear","thats-the-toy-truck","thats-the-tree","thats-the-triangle","thats-the-watering-can","thats-the-window","thats-three","thats-two","the-bee-says-buzz-buzz","the-cat-says-meow","the-cow-says-moo","the-dog-says-woof-woof","the-duck-says-quack-quack","the-frog-says-ribbit-ribbit","the-horse-says-neigh","the-lion-says-roar","the-owl-says-hoo-hoo","the-pig-says-oink-oink","the-rooster-says-cock-a-doodle-doo","the-sheep-says-baa-baa","then-he-will-still-be-sitting-all-alone","three","two","u-is-for-umbrella","v-is-for-van","w-is-for-watch","we-never-go-anywhere-with-someone-we-dont-know-not-even-for-a-balloon","well-done","what-should-buggu-do-now","when-we-dont-know-someone-we-always-go-to-papa-or-mummy-first","where-is-the-ball","where-is-the-bed","where-is-the-bird","where-is-the-books","where-is-the-bucket","where-is-the-butterfly","where-is-the-cat","where-is-the-clock","where-is-the-cloud","where-is-the-flower-pot","where-is-the-house","where-is-the-kite","where-is-the-lamp","where-is-the-shoes","where-is-the-sun","where-is-the-teddy-bear","where-is-the-toy-truck","where-is-the-tree","where-is-the-watering-can","where-is-the-window","which-balloon-is-blue","which-balloon-is-brown","which-balloon-is-green","which-balloon-is-orange","which-balloon-is-pink","which-balloon-is-purple","which-balloon-is-red","which-balloon-is-yellow","who-says-baa-baa","who-says-buzz-buzz","who-says-cock-a-doodle-doo","who-says-hoo-hoo","who-says-meow","who-says-moo","who-says-neigh","who-says-oink-oink","who-says-quack-quack","who-says-ribbit-ribbit","who-says-roar","who-says-woof-woof","x-is-for-xylophone","y-is-for-yo-yo","yes","you-finished-abc","you-finished-animal-sounds","you-finished-colours","you-finished-numbers","you-finished-shapes","you-found-everything-in-the-bedroom","you-found-everything-in-the-garden","you-helped-buggu-make-the-right-choices","z-is-for-zebra"]);
+const VO=new Set(["a-boy-is-sitting-all-alone","a-is-for-apple","all-the-toys-are-home","b-is-for-ball","being-friendly-helps-everyone-feel-happy","c-is-for-cat","can-you-find-the-circle","can-you-find-the-diamond","can-you-find-the-heart","can-you-find-the-oval","can-you-find-the-rectangle","can-you-find-the-square","can-you-find-the-star","can-you-find-the-triangle","can-you-help-buggu","d-is-for-dog","drag-each-toy-to-its-home","e-is-for-elephant","eight","f-is-for-fish","find-the-blue-balloon","find-the-brown-balloon","find-the-circle","find-the-diamond","find-the-green-balloon","find-the-heart","find-the-letter-a","find-the-letter-b","find-the-letter-c","find-the-letter-d","find-the-letter-e","find-the-letter-f","find-the-letter-g","find-the-letter-h","find-the-letter-i","find-the-letter-j","find-the-letter-k","find-the-letter-l","find-the-letter-m","find-the-letter-n","find-the-letter-o","find-the-letter-p","find-the-letter-q","find-the-letter-r","find-the-letter-s","find-the-letter-t","find-the-letter-u","find-the-letter-v","find-the-letter-w","find-the-letter-x","find-the-letter-y","find-the-letter-z","find-the-orange-balloon","find-the-oval","find-the-pink-balloon","find-the-purple-balloon","find-the-rectangle","find-the-red-balloon","find-the-square","find-the-star","find-the-triangle","find-the-yellow-balloon","five","four","g-is-for-grapes","h-is-for-house","help-buggu-take-every-toy-home","here-is-a-star","here-is-a-star-for-you","his-friend-wants-the-red-truck-too","hmm","hmm-the-basketball-doesnt-live-there","hmm-the-blue-book-doesnt-live-there","hmm-the-bunny-doesnt-live-there","hmm-the-bus-doesnt-live-there","hmm-the-car-doesnt-live-there","hmm-the-drum-doesnt-live-there","hmm-the-fire-truck-doesnt-live-there","hmm-the-football-doesnt-live-there","hmm-the-green-book-doesnt-live-there","hmm-the-guitar-doesnt-live-there","hmm-the-red-book-doesnt-live-there","hmm-the-teddy-doesnt-live-there","hmm-the-tennis-ball-doesnt-live-there","hmm-the-trumpet-doesnt-live-there","hmm-the-unicorn-doesnt-live-there","how-many-apples","how-many-balloons","how-many-bananas","how-many-ducks","how-many-fish","how-many-flowers","how-many-ladybirds","how-many-stars","how-would-you-feel","i-is-for-ice-cream","its-tidy-up-time","j-is-for-juice","k-is-for-kite","l-is-for-lion","lets-choose-again","lets-count-together","lets-go-to-the-park-with-buggu","lets-help-buggu-choose-again","lets-see-what-buggu-does","lets-see-what-happens-at-the-park-gate","lets-watch","m-is-for-monkey","n-is-for-nose","nine","no","now-buggu-is-playing-in-the-sandpit","now-tap-the-number-eight","now-tap-the-number-five","now-tap-the-number-four","now-tap-the-number-nine","now-tap-the-number-one","now-tap-the-number-seven","now-tap-the-number-six","now-tap-the-number-ten","now-tap-the-number-three","now-tap-the-number-two","o-is-for-orange","oh-no-his-friend-will-feel-sad","one","p-is-for-pig","playing-together-is-more-fun","q-is-for-queen","r-is-for-rabbit","s-is-for-sun","seven","six","someone-buggu-does-not-know-is-offering-him-a-balloon","t-is-for-tree","taking-turns-means-everyone-gets-to-play","tap-a-picture-to-help-buggu-choose","tap-any-letter-to-hear-it","tap-them-to-count","ten","that-balloon-is-blue","that-balloon-is-brown","that-balloon-is-green","that-balloon-is-orange","that-balloon-is-pink","that-balloon-is-purple","that-balloon-is-red","that-balloon-is-yellow","that-one-is-blue","that-one-is-brown","that-one-is-green","that-one-is-orange","that-one-is-pink","that-one-is-purple","that-one-is-red","that-one-is-yellow","thats-a-circle","thats-a-diamond","thats-a-heart","thats-a-rectangle","thats-a-square","thats-a-star","thats-a-triangle","thats-an-oval","thats-eight","thats-five","thats-four","thats-nine","thats-one","thats-seven","thats-six","thats-ten","thats-the-ball","thats-the-bed","thats-the-bee","thats-the-bird","thats-the-books","thats-the-bucket","thats-the-butterfly","thats-the-cat","thats-the-circle","thats-the-clock","thats-the-cloud","thats-the-cow","thats-the-diamond","thats-the-dog","thats-the-duck","thats-the-flower-pot","thats-the-frog","thats-the-heart","thats-the-horse","thats-the-house","thats-the-kite","thats-the-lamp","thats-the-letter-a","thats-the-letter-b","thats-the-letter-c","thats-the-letter-d","thats-the-letter-e","thats-the-letter-f","thats-the-letter-g","thats-the-letter-h","thats-the-letter-i","thats-the-letter-j","thats-the-letter-k","thats-the-letter-l","thats-the-letter-m","thats-the-letter-n","thats-the-letter-o","thats-the-letter-p","thats-the-letter-q","thats-the-letter-r","thats-the-letter-s","thats-the-letter-t","thats-the-letter-u","thats-the-letter-v","thats-the-letter-w","thats-the-letter-x","thats-the-letter-y","thats-the-letter-z","thats-the-lion","thats-the-oval","thats-the-owl","thats-the-pig","thats-the-rectangle","thats-the-rooster","thats-the-sheep","thats-the-shoes","thats-the-square","thats-the-star","thats-the-sun","thats-the-teddy-bear","thats-the-toy-truck","thats-the-tree","thats-the-triangle","thats-the-watering-can","thats-the-window","thats-three","thats-two","the-basketball-is-home","the-bee-says-buzz-buzz","the-blue-book-is-home","the-bunny-is-home","the-bus-is-home","the-car-is-home","the-cat-says-meow","the-cow-says-moo","the-dog-says-woof-woof","the-drum-is-home","the-duck-says-quack-quack","the-fire-truck-is-home","the-football-is-home","the-frog-says-ribbit-ribbit","the-green-book-is-home","the-guitar-is-home","the-horse-says-neigh","the-lion-says-roar","the-owl-says-hoo-hoo","the-pig-says-oink-oink","the-red-book-is-home","the-rooster-says-cock-a-doodle-doo","the-sheep-says-baa-baa","the-teddy-is-home","the-tennis-ball-is-home","the-trumpet-is-home","the-unicorn-is-home","then-he-will-still-be-sitting-all-alone","three","try-another-home","two","u-is-for-umbrella","v-is-for-van","w-is-for-watch","we-never-go-anywhere-with-someone-we-dont-know-not-even-for-a-balloon","well-done","what-should-buggu-do-now","when-every-toy-has-a-home-tomorrows-play-is-more-fun","when-we-dont-know-someone-we-always-go-to-papa-or-mummy-first","where-does-the-basketball-live","where-does-the-blue-book-live","where-does-the-bunny-live","where-does-the-bus-live","where-does-the-car-live","where-does-the-drum-live","where-does-the-fire-truck-live","where-does-the-football-live","where-does-the-green-book-live","where-does-the-guitar-live","where-does-the-red-book-live","where-does-the-teddy-live","where-does-the-tennis-ball-live","where-does-the-trumpet-live","where-does-the-unicorn-live","where-is-the-ball","where-is-the-bed","where-is-the-bird","where-is-the-books","where-is-the-bucket","where-is-the-butterfly","where-is-the-cat","where-is-the-clock","where-is-the-cloud","where-is-the-flower-pot","where-is-the-house","where-is-the-kite","where-is-the-lamp","where-is-the-shoes","where-is-the-sun","where-is-the-teddy-bear","where-is-the-toy-truck","where-is-the-tree","where-is-the-watering-can","where-is-the-window","which-balloon-is-blue","which-balloon-is-brown","which-balloon-is-green","which-balloon-is-orange","which-balloon-is-pink","which-balloon-is-purple","which-balloon-is-red","which-balloon-is-yellow","who-says-baa-baa","who-says-buzz-buzz","who-says-cock-a-doodle-doo","who-says-hoo-hoo","who-says-meow","who-says-moo","who-says-neigh","who-says-oink-oink","who-says-quack-quack","who-says-ribbit-ribbit","who-says-roar","who-says-woof-woof","x-is-for-xylophone","y-is-for-yo-yo","yes","you-finished-abc","you-finished-animal-sounds","you-finished-colours","you-finished-numbers","you-finished-shapes","you-found-everything-in-the-bedroom","you-found-everything-in-the-garden","you-helped-buggu-make-the-right-choices","z-is-for-zebra"]);
 const slug=t=>t.toLowerCase().replace(/[\u2019']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const aud=new Audio();aud.preload='auto';let pend=null;
 function stopAudio(){try{aud.pause()}catch(e){}if(pend){const f=pend;pend=null;f()}if(canSpeak)speechSynthesis.cancel()}
@@ -386,7 +435,7 @@ function nudge(text){later(()=>say('Can you help Buggu? '+text),11000)}
 function setDots(n,total){dots.innerHTML='';if(!total)return;for(let i=0;i<total;i++){const d=el('i');if(i<n)d.className='on';dots.appendChild(d)}}
 
 /* ---------- shell ---------- */
-const TITLES={story:"Can you help Buggu take the right decision?",shapes:'Shapes',colours:'Colours',numbers:'Numbers',letters:'ABC',animals:'Animal sounds',find:'Find it'};
+const TITLES={tidy:'Toys Go Home',story:"Can you help Buggu take the right decision?",shapes:'Shapes',colours:'Colours',numbers:'Numbers',letters:'ABC',animals:'Animal sounds',find:'Find it'};
 let current=null;
 function openGame(id){
   stopVideo();sess++;clearTimers();stopAudio();
@@ -626,7 +675,80 @@ function story(){
   }
 }
 
-const GAMES={story,shapes,colours,numbers,letters,animals,find:()=>find()};
+/* ---------- Toys Go Home: drag (or tap) each toy to the home it lives in ---------- */
+const HOMES=[
+  {id:'basket',name:'Ball basket',ic:'🧺',bg:'#FFE6C7',toys:[['⚽','football'],['🏀','basketball'],['🎾','tennis ball']]},
+  {id:'shelf',name:'Bookshelf',ic:'📚',bg:'#DCEBFF',toys:[['📕','red book'],['📗','green book'],['📘','blue book']]},
+  {id:'bed',name:"Teddy's bed",ic:'🛏️',bg:'#FFE0EC',toys:[['🧸','teddy'],['🐰','bunny'],['🦄','unicorn']]},
+  {id:'garage',name:'Garage',ic:'🏠',bg:'#E2F4DA',toys:[['🚗','car'],['🚒','fire truck'],['🚌','bus']]},
+  {id:'music',name:'Music corner',ic:'🎵',bg:'#ECE3FF',toys:[['🥁','drum'],['🎺','trumpet'],['🎸','guitar']]},
+];
+function tidy(){
+  const my=sess, little=level==='little';
+  const homes=sample(HOMES,little?3:4);
+  const counts=little?homes.map(()=>2):shuffle([3,2,2,2]);
+  const toys=shuffle(homes.flatMap((h,i)=>sample(h.toys,counts[i]).map(([e,n])=>({e,n,home:h.id}))));
+  let done=0, sel=null, idle=null;
+  const wrap=el('div','tg');
+  const hz=el('div','tg-homes'+(homes.length===4?' four':''));hz.style.setProperty('--n',homes.length);
+  homes.forEach(h=>{
+    const z=el('button','tg-home',`<span class="ic" aria-hidden="true">${h.ic}</span><b>${h.name}</b><span class="slots"></span>`);
+    z.type='button';z.dataset.home=h.id;z.style.background=h.bg;z.setAttribute('aria-label',h.name);
+    if(little){const g=el('span','ghost',h.toys[0][0]);g.setAttribute('aria-hidden','true');z.querySelector('.slots').appendChild(g)}
+    z.addEventListener('click',()=>{if(sel)tryDrop(sel,z)});
+    hz.appendChild(z)});
+  const rug=el('div','tg-rug');
+  toys.forEach((t,i)=>{
+    const b=el('button','tg-toy',t.e);b.type='button';b.dataset.home=t.home;b.dataset.name=t.n;
+    b.setAttribute('aria-label',t.n);b.style.setProperty('--r',(Math.random()*24-12).toFixed(1)+'deg');
+    rug.appendChild(b);drag(b)});
+  wrap.append(hz,rug);board.appendChild(wrap);
+  setDots(0,toys.length);
+  say("It's tidy up time! Help Buggu take every toy home.",true).then(ok=>{if(ok&&my===sess){say('Drag each toy to its home.',true);wait()}});
+
+  function wait(){clearTimeout(idle);idle=setTimeout(()=>{if(my!==sess||done===toys.length)return;
+    const t=rug.querySelector('.tg-toy');if(!t)return;const z=hz.querySelector(`[data-home="${t.dataset.home}"]`);
+    t.classList.add('hint');z.classList.add('hint');setTimeout(()=>{t.classList.remove('hint');z.classList.remove('hint')},1600);
+    say(`Where does the ${t.dataset.name} live?`,true);wait()},12000);timers.push(idle)}
+  function select(b){rug.querySelectorAll('.tg-toy.sel').forEach(x=>x.classList.remove('sel'));sel=b;if(b){b.classList.add('sel');say(`Where does the ${b.dataset.name} live?`,true)}}
+  function tryDrop(b,z){
+    wait();
+    if(!z){back(b);return}
+    if(z.dataset.home===b.dataset.home){
+      sel=null;b.classList.remove('sel');
+      const from=b.getBoundingClientRect();
+      z.querySelector('.ghost')?.remove();
+      const s=el('span','in',b.textContent);s.setAttribute('aria-hidden','true');z.querySelector('.slots').appendChild(s);
+      const to=s.getBoundingClientRect();
+      if(!reduce)s.animate([{transform:`translate(${from.left-to.left}px,${from.top-to.top}px) scale(1.6)`},{transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.3,1.2)'});
+      b.remove();z.classList.remove('wrong');z.classList.add('got');setTimeout(()=>z.classList.remove('got'),600);
+      yay();done++;setDots(done,toys.length);
+      if(done===toys.length){clearTimeout(idle);later(()=>celebrate('All the toys are home! When every toy has a home, tomorrow\u2019s play is more fun.'),700)}
+      else say(`The ${b.dataset.name} is home!`)}
+    else{soft();z.classList.add('wrong');setTimeout(()=>z.classList.remove('wrong'),500);back(b);
+      say(`Hmm, the ${b.dataset.name} doesn't live there. Try another home.`).then(ok=>{if(ok)say(`Where does the ${b.dataset.name} live?`,true)})}
+  }
+  function back(b){b.style.transition=reduce?'none':'transform .35s cubic-bezier(.2,.8,.3,1.2)';b.style.transform='';b.classList.remove('lift');setTimeout(()=>{b.style.transition=''},400)}
+  function drag(b){
+    let sx=0,sy=0,moved=false,on=false,over=null;
+    b.addEventListener('pointerdown',e=>{if(e.button>0)return;on=true;moved=false;sx=e.clientX;sy=e.clientY;b.setPointerCapture(e.pointerId);b.style.transition=''});
+    b.addEventListener('pointermove',e=>{if(!on)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+      if(!moved&&Math.hypot(dx,dy)<8)return;
+      if(!moved){moved=true;b.classList.add('lift');select(null)}
+      b.style.transform=`translate(${dx}px,${dy}px) scale(1.25)`;
+      b.style.pointerEvents='none';const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tg-home');b.style.pointerEvents='';
+      if(z!==over){over?.classList.remove('over');over=z;over?.classList.add('over')}});
+    const end=e=>{if(!on)return;on=false;over?.classList.remove('over');
+      if(!moved){select(sel===b?null:b);return}
+      const z=over;over=null;tryDrop(b,z)};
+    b.addEventListener('pointerup',end);
+    b.addEventListener('pointercancel',e=>{if(!on)return;on=false;over?.classList.remove('over');over=null;back(b)});
+    b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(sel===b?null:b);hz.querySelector('.tg-home')?.focus()}});
+    b.addEventListener('click',e=>e.preventDefault());
+  }
+}
+
+const GAMES={tidy,story,shapes,colours,numbers,letters,animals,find:()=>find()};
 paintLevel();paintSound();paintStars();
 if(!canSpeak)cap.textContent='';
 const h=location.hash.slice(1);if(GAMES[h])$(`.tile[data-game="${h}"]`)?.scrollIntoView({block:'center'});
